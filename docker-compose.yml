@@ -1,0 +1,23 @@
+services:
+  backup:
+    build: .
+    environment:
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      S3_BACKUP_BUCKET: ${S3_BACKUP_BUCKET:?Set S3_BACKUP_BUCKET in .env}
+      S3_BACKUP_PREFIX: ${S3_BACKUP_PREFIX:-laptop-backups/}
+      S3_STORAGE_CLASS: ${S3_STORAGE_CLASS:-STANDARD_IA}
+    volumes:
+      # Read-only bind mount protects local files from accidental mutation inside the container
+      - ${BACKUP_SOURCE_DIR:-./sample-data}:/data/source:ro
+      - backup_state:/data/state
+    command:
+      - sync
+      - --source
+      - /data/source
+      - --db
+      - /data/state/sync_history.db
+
+volumes:
+  backup_state:
